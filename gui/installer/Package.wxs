@@ -1,11 +1,11 @@
-﻿<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="UTF-8"?>
 <!-- WiX 5 MSI: installs OllamaTurboRTX.exe under Program Files + Start Menu shortcut -->
 <Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
      xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
 
   <Package Name="Ollama-Turbo-RTX"
            Manufacturer="Masterm3u"
-           Version="1.2.5"
+           Version="1.2.6"
            UpgradeCode="A7C3E9F1-4B2D-4E8A-9C1F-6D5E4B3A2C10"
            Scope="perMachine"
            Compressed="yes">
@@ -53,6 +53,11 @@
       <Component Id="AppScript" Guid="E4F5A6B7-C8D9-4012-CDEF-0123456789AB">
         <File Id="OllamaTurboPs1"
               Source="..\dist\Ollama-Turbo-RTX.ps1"
+              Checksum="yes" />
+      </Component>
+      <Component Id="AppBat" Guid="F5A6B7C8-D9E0-4123-DEF0-123456789ABC">
+        <File Id="OllamaTurboBat"
+              Source="..\dist\Ollama-Turbo-RTX.bat"
               Checksum="yes" />
       </Component>
     </ComponentGroup>

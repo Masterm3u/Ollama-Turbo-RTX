@@ -24,7 +24,7 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
-        ApplyLanguage("en");
+        ApplyLanguage(DetectOsLanguage());
         HighlightCtx();
         Loaded += async (_, _) =>
         {
@@ -33,6 +33,19 @@ public partial class MainWindow : Window
             AppendLog(_t["ready"]);
             await RunQuietStatusAsync().ConfigureAwait(true);
         };
+    }
+
+    private static string DetectOsLanguage()
+    {
+        try
+        {
+            var two = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName.ToLowerInvariant();
+            return two is "fr" or "es" or "de" ? two : "en";
+        }
+        catch
+        {
+            return "en";
+        }
     }
 
     private string S(string key) => _t.TryGetValue(key, out var v) ? v : key;

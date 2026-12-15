@@ -10,7 +10,7 @@
     <ApplicationIcon>Assets\app.ico</ApplicationIcon>
     <AssemblyName>OllamaTurboRTX</AssemblyName>
     <RootNamespace>OllamaTurboRTX</RootNamespace>
-    <Version>1.2.5</Version>
+    <Version>1.2.6</Version>
     <Authors>Masterm3u</Authors>
     <Product>Ollama-Turbo-RTX</Product>
     <Description>1-click Flash Attention + KV Q8 for Ollama on NVIDIA RTX (Windows)</Description>
@@ -22,10 +22,14 @@
     <RollForward>LatestMajor</RollForward>
   </PropertyGroup>
 
-  <!-- Ship the full PowerShell engine next to the GUI (1:1 feature parity) -->
+  <!-- Ship the full PowerShell engine + bat launcher next to the GUI (1:1 feature parity) -->
   <ItemGroup>
     <None Include="..\..\Ollama-Turbo-RTX.ps1"
           Link="Ollama-Turbo-RTX.ps1"
+          CopyToOutputDirectory="PreserveNewest"
+          CopyToPublishDirectory="PreserveNewest" />
+    <None Include="..\..\Ollama-Turbo-RTX.bat"
+          Link="Ollama-Turbo-RTX.bat"
           CopyToOutputDirectory="PreserveNewest"
           CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
