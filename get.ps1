@@ -1,4 +1,4 @@
-# Ollama-Turbo-RTX - irm | iex compatible bootstrap (no param block)
+﻿# Ollama-Turbo-RTX - irm | iex compatible bootstrap (no param block)
 # Always fetches the latest commit SHA (avoids stale CDN caching on /main/)
 $ErrorActionPreference = "Stop"
 $repo = "Masterm3u/Ollama-Turbo-RTX"
@@ -28,13 +28,27 @@ if ($sha) {
 Remove-Item $dst -Force -ErrorAction SilentlyContinue
 Invoke-WebRequest -Uri $src -OutFile $dst -UseBasicParsing -Headers @{ "Cache-Control" = "no-cache"; "Pragma" = "no-cache" }
 
+function Save-TurboScriptUtf8Bom {
+    param([string]$Path)
+    # PS 5.1 -File defaults to system ANSI without BOM; UTF-8 punctuation can break string literals
+    $raw = [System.IO.File]::ReadAllBytes($Path)
+    if ($raw.Length -ge 3 -and $raw[0] -eq 0xEF -and $raw[1] -eq 0xBB -and $raw[2] -eq 0xBF) { return }
+    $text = [System.Text.Encoding]::UTF8.GetString($raw)
+    if ($text.Length -gt 0 -and [int][char]$text[0] -eq 0xFEFF) { $text = $text.Substring(1) }
+    $utf8Bom = New-Object System.Text.UTF8Encoding $true
+    [System.IO.File]::WriteAllText($Path, $text, $utf8Bom)
+}
+
+Save-TurboScriptUtf8Bom -Path $dst
+
 # Reject outdated/incomplete script (must include NVIDIA prompt logic)
-$probe = Get-Content $dst -Raw -ErrorAction SilentlyContinue
+$probe = [System.IO.File]::ReadAllText($dst, (New-Object System.Text.UTF8Encoding $false))
 if (-not $probe -or $probe -notmatch 'pendingNvidia') {
     Write-Host "[!!] Outdated/incomplete script - retrying via jsDelivr..." -ForegroundColor Yellow
     $bust = [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
     Invoke-WebRequest -Uri "https://cdn.jsdelivr.net/gh/$repo@main/Ollama-Turbo-RTX.ps1?t=$bust" -OutFile $dst -UseBasicParsing
-    $probe = Get-Content $dst -Raw -ErrorAction SilentlyContinue
+    Save-TurboScriptUtf8Bom -Path $dst
+    $probe = [System.IO.File]::ReadAllText($dst, (New-Object System.Text.UTF8Encoding $false))
 }
 if (-not $probe -or $probe -notmatch 'pendingNvidia') {
     throw "Unable to download an up-to-date version of Ollama-Turbo-RTX.ps1"

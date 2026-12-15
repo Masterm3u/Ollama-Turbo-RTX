@@ -1,5 +1,5 @@
-# =============================================================================
-# Ollama-Turbo-RTX — optimiseur 1-clic pour Ollama sous Windows (GPU NVIDIA RTX)
+﻿# =============================================================================
+# Ollama-Turbo-RTX -- optimiseur 1-clic pour Ollama sous Windows (GPU NVIDIA RTX)
 # -----------------------------------------------------------------------------
 # Ce script peut modifier le SYSTEME (avec elevation Admin) :
 #   1) Variables d'environnement Machine : OLLAMA_FLASH_ATTENTION, OLLAMA_KV_CACHE_TYPE, OLLAMA_HOST
@@ -21,7 +21,7 @@
 # =============================================================================
 param (
     [string]$Action = "",   # install-context | install-speed | restore | status | gpu-check | bench | bench-multi | health | smart | vram | watchdog | watchdog-install | watchdog-remove | workflow-coding | workflow-chat | undo | support
-    [string]$Lang = "",     # en | fr | es | de — sinon auto-detect OS
+    [string]$Lang = "",     # en | fr | es | de -- sinon auto-detect OS
     [string]$Model = "",    # bench CLI : modele unique (ex. llama3.1:8b)
     [string]$Models = "",   # bench-multi CLI : "7b,14b,32b" ou noms separes par virgule
     [int]$Ctx = 0,          # bench CLI : num_ctx (ex. 16384)
@@ -86,7 +86,7 @@ function Write-Turbo {
     Write-Host $Message -ForegroundColor $c
 }
 
-# Dictionnaires d'interface (textes menu / messages) — aucune action systeme ici
+# Dictionnaires d'interface (textes menu / messages) -- aucune action systeme ici
 $i18n = @{
     en = @{
         admin_req      = "[!] Administrator privileges required to configure system environment variables."
@@ -192,7 +192,7 @@ $i18n = @{
         history_saved  = "[OK] Snapshot saved: {0}"
         history_restored = "[OK] Restored snapshot from {0}"
         export_ok      = "[OK] Exported: {0}"
-        reddit_card    = "Reddit / Discord share card copied below — paste freely."
+        reddit_card    = "Reddit / Discord share card copied below -- paste freely."
     }
     fr = @{
         admin_req      = "[!] Privileges Administrateur requis pour modifier les variables systeme."
@@ -553,7 +553,7 @@ function Sync-OllamaProcessEnv {
         [AllowNull()][string]$HostBind = "127.0.0.1:11434"
     )
 
-    # OLLAMA_FLASH_ATTENTION=1 → active Flash Attention (Tensor Cores) dans le moteur llama.cpp d'Ollama
+    # OLLAMA_FLASH_ATTENTION=1 -> active Flash Attention (Tensor Cores) dans le moteur llama.cpp d'Ollama
     if ([string]::IsNullOrEmpty($FlashAttention)) {
         [System.Environment]::SetEnvironmentVariable('OLLAMA_FLASH_ATTENTION', $null, 'Machine')
         Remove-Item Env:\OLLAMA_FLASH_ATTENTION -ErrorAction SilentlyContinue
@@ -562,7 +562,7 @@ function Sync-OllamaProcessEnv {
         $env:OLLAMA_FLASH_ATTENTION = $FlashAttention
     }
 
-    # OLLAMA_KV_CACHE_TYPE=q8_0 → cache KV quantifie (~50% VRAM contexte) ; vide = FP16 stock
+    # OLLAMA_KV_CACHE_TYPE=q8_0 -> cache KV quantifie (~50% VRAM contexte) ; vide = FP16 stock
     if ([string]::IsNullOrEmpty($KvCacheType)) {
         [System.Environment]::SetEnvironmentVariable('OLLAMA_KV_CACHE_TYPE', $null, 'Machine')
         Remove-Item Env:\OLLAMA_KV_CACHE_TYPE -ErrorAction SilentlyContinue
@@ -571,7 +571,7 @@ function Sync-OllamaProcessEnv {
         $env:OLLAMA_KV_CACHE_TYPE = $KvCacheType
     }
 
-    # OLLAMA_HOST → adresse d'ecoute locale de l'API (defaut securise 127.0.0.1:11434)
+    # OLLAMA_HOST -> adresse d'ecoute locale de l'API (defaut securise 127.0.0.1:11434)
     if ([string]::IsNullOrEmpty($HostBind)) {
         [System.Environment]::SetEnvironmentVariable('OLLAMA_HOST', $null, 'Machine')
         Remove-Item Env:\OLLAMA_HOST -ErrorAction SilentlyContinue
@@ -581,7 +581,7 @@ function Sync-OllamaProcessEnv {
     }
 }
 
-# Attend que l'API locale Ollama reponde (GET /api/tags) — aucun trafic Internet
+# Attend que l'API locale Ollama reponde (GET /api/tags) -- aucun trafic Internet
 function Wait-OllamaReady {
     param([int]$TimeoutSec = 45)
     Write-Host $t.bench_wait -ForegroundColor Cyan
@@ -601,7 +601,7 @@ function Wait-OllamaReady {
     return $false
 }
 
-# Enumeration process via CIM (evite Get-Process → regle Sigma "Suspicious Process Discovery")
+# Enumeration process via CIM (evite Get-Process -> regle Sigma "Suspicious Process Discovery")
 function Get-OllamaRelatedProcesses {
     Get-CimInstance Win32_Process -ErrorAction SilentlyContinue |
         Where-Object {
@@ -655,7 +655,7 @@ function Stop-OllamaSilent {
     return $true
 }
 
-# Avant mise a jour : liberer les DLL CUDA (sinon Inno Setup → DeleteFile code 5 Accès refusé)
+# Avant mise a jour : liberer les DLL CUDA (sinon Inno Setup -> DeleteFile code 5 Accès refusé)
 # Cause typique : ollama/llama-server encore charge, ou Defender qui scanne cublasLt (~500 Mo)
 function Unlock-OllamaForUpdate {
     Write-Host "  [*] Liberation des fichiers Ollama (anti 'DeleteFile code 5')..." -ForegroundColor Cyan
@@ -738,7 +738,7 @@ function Start-OllamaSilent {
         if ($cmd) { $cliPath = $cmd.Source }
     }
 
-    # Preferer ollama app.exe (tray) — ProcessStartInfo herite du process courant + override FA/KV
+    # Preferer ollama app.exe (tray) -- ProcessStartInfo herite du process courant + override FA/KV
     if (Test-Path $appPath) {
         try {
             $psi = New-Object System.Diagnostics.ProcessStartInfo
@@ -783,7 +783,7 @@ function Start-OllamaSilent {
     return $false
 }
 
-# Cycle complet : stop tray+serveur → start avec env injecte → attendre API
+# Cycle complet : stop tray+serveur -> start avec env injecte -> attendre API
 function Restart-Ollama {
     param([switch]$WaitReady)
 
@@ -825,7 +825,7 @@ function Get-ActiveTurboMode {
     return "stock"
 }
 
-# Detecte le vendeur GPU (NVIDIA / AMD / Intel / Unknown) — lecture seule
+# Detecte le vendeur GPU (NVIDIA / AMD / Intel / Unknown) -- lecture seule
 # Localise nvidia-smi : PATH, puis System32, puis NVSMI classique
 function Find-NvidiaSmi {
     $cmd = Get-Command "nvidia-smi" -ErrorAction SilentlyContinue
@@ -879,7 +879,7 @@ function Resolve-NvidiaArchFromName {
         $arch = "Hopper/Ada"; $family = "Data Center"; $belowRtx2000 = $false; $faRecommended = $true
     } elseif ($Name -match '(?i)GTX\s*16\d{2}') {
         $arch = "Turing"; $family = "GTX 16xx"
-        # Turing sans Tensor Cores grand public → FA peu utile
+        # Turing sans Tensor Cores grand public -> FA peu utile
         $belowRtx2000 = $true; $faRecommended = $false
     } elseif ($Name -match '(?i)GTX\s*10\d{2}|GTX\s*9\d{2}|GTX\s*7\d{2}') {
         $arch = "Pascal/Maxwell"; $family = "GTX pre-Turing"
@@ -911,7 +911,7 @@ function Resolve-NvidiaArchFromName {
     }
 }
 
-# Profil GPU NVIDIA complet (WMI + nvidia-smi) — cache session
+# Profil GPU NVIDIA complet (WMI + nvidia-smi) -- cache session
 function Get-NvidiaGpuProfile {
     if ($script:CachedGpuProfile) { return $script:CachedGpuProfile }
 
@@ -948,7 +948,7 @@ function Get-NvidiaGpuProfile {
             if ($gpu) {
                 $name = [string]$gpu.Name
                 if ($gpu.AdapterRAM -and $gpu.AdapterRAM -gt 0 -and -not $vramGB) {
-                    # AdapterRAM WMI souvent tronque a 4 Go — indicatif seulement
+                    # AdapterRAM WMI souvent tronque a 4 Go -- indicatif seulement
                     $vramGB = [math]::Round($gpu.AdapterRAM / 1GB, 1)
                 }
                 if ($gpu.DriverVersion) { $driver = [string]$gpu.DriverVersion }
@@ -1011,7 +1011,7 @@ function Show-GpuCapabilityReport {
         Write-Host (Get-Loc "       You can continue, but FA/Q8 gains will be limited." "       Vous pouvez continuer, mais les gains FA/Q8 seront limites.") -ForegroundColor DarkGray
         Write-Host ""
     } elseif (-not $SilentOk) {
-        Write-Host ((Get-Loc "  [GPU] {0}  —  {1}  OK for FA/Q8" "  [GPU] {0}  —  {1}  OK pour FA/Q8") -f $label, $genLine) -ForegroundColor Green
+        Write-Host ((Get-Loc "  [GPU] {0}  --  {1}  OK for FA/Q8" "  [GPU] {0}  --  {1}  OK pour FA/Q8") -f $label, $genLine) -ForegroundColor Green
     }
 }
 
@@ -1071,7 +1071,7 @@ function Get-DetectedGpuVendor {
     }
 }
 
-# Message clair AMD/Intel/autre — ne force PAS NVIDIA sans explication
+# Message clair AMD/Intel/autre -- ne force PAS NVIDIA sans explication
 function Show-UnsupportedGpuMessage {
     param(
         [object]$GpuInfo,
@@ -1159,7 +1159,7 @@ function Test-NvidiaGpuOrExplain {
     return $false
 }
 
-# Detecte le GPU NVIDIA (nvidia-smi PATH/System32 ou WMI) pour l'affichage statut — lecture seule
+# Detecte le GPU NVIDIA (nvidia-smi PATH/System32 ou WMI) pour l'affichage statut -- lecture seule
 function Get-NvidiaGpuInfo {
     if ($script:CachedGpuInfo) { return $script:CachedGpuInfo }
 
@@ -1198,7 +1198,7 @@ function Get-NvidiaGpuInfo {
     return $script:CachedGpuInfo
 }
 
-# Snapshot materiel (GPU/CPU/RAM/Windows) pour l'en-tete du rapport de benchmark — lecture seule
+# Snapshot materiel (GPU/CPU/RAM/Windows) pour l'en-tete du rapport de benchmark -- lecture seule
 function Get-SystemHwInfo {
     if ($script:CachedSystemHw) { return $script:CachedSystemHw }
 
@@ -1228,7 +1228,7 @@ function Get-SystemHwInfo {
             $caption = ($os.Caption -replace '^Microsoft\s+', '').Trim()
             $arch = $os.OSArchitecture
             if ($os.Version) {
-                $windows = "{0} ({1}) — build {2}" -f $caption, $arch, $os.Version
+                $windows = "{0} ({1}) -- build {2}" -f $caption, $arch, $os.Version
             } else {
                 $windows = "{0} ({1})" -f $caption, $arch
             }
@@ -1278,7 +1278,7 @@ function Save-TurboHistorySnapshot {
     } catch {}
 }
 
-# MENU [9] — liste les snapshots et restaure FA/KV/Host d'une entree choisie
+# MENU [9] -- liste les snapshots et restaure FA/KV/Host d'une entree choisie
 function Invoke-HistoryRestore {
     Check-Admin
     Write-Host "`n$($t.history_title)" -ForegroundColor Cyan
@@ -1360,7 +1360,7 @@ function Save-OllamaSetupFast {
         # -# = barre compacte ; -L suit le 307 ollama.com -> GitHub
         & curl.exe -L --fail --retry 3 --retry-delay 1 -# -o $Dest $Url
         if ($LASTEXITCODE -eq 0 -and (Test-Path $Dest) -and ((Get-Item $Dest).Length -ge $minBytes)) { return $true }
-        Write-Host "  [!!] curl failed (exit $LASTEXITCODE) — trying next method..." -ForegroundColor Yellow
+        Write-Host "  [!!] curl failed (exit $LASTEXITCODE) -- trying next method..." -ForegroundColor Yellow
     }
 
     # 2) BITS
@@ -1447,7 +1447,7 @@ function Update-OllamaFromRelease {
                 if ($code -eq 0) { $chocoOk = $true }
                 else { Write-Host "  [!!] choco exit $code" -ForegroundColor Yellow }
             } else {
-                Write-Host "  [!!] Chocolatey timeout (90s) — abandonne." -ForegroundColor Yellow
+                Write-Host "  [!!] Chocolatey timeout (90s) -- abandonne." -ForegroundColor Yellow
                 Stop-Job $job -ErrorAction SilentlyContinue
                 Remove-Job $job -Force -ErrorAction SilentlyContinue
                 [void](Stop-NamedProcessesCim -NameLike @("choco"))
@@ -1475,7 +1475,7 @@ function Update-OllamaFromRelease {
     }
 
     $mb = [math]::Round((Get-Item $dest).Length / 1MB, 1)
-    Write-Host "  [OK] Downloaded ${mb} MB — unlocking then launching installer..." -ForegroundColor Green
+    Write-Host "  [OK] Downloaded ${mb} MB -- unlocking then launching installer..." -ForegroundColor Green
     Stop-OllamaSilent | Out-Null
     Unlock-OllamaForUpdate | Out-Null
     Start-Sleep -Seconds 1
@@ -1510,7 +1510,7 @@ function Update-OllamaFromRelease {
     return $false
 }
 
-# Interroge l'API NVIDIA (AjaxDriverService) — AUCUN telechargement, liens seuls
+# Interroge l'API NVIDIA (AjaxDriverService) -- AUCUN telechargement, liens seuls
 function Get-NvidiaGpuProductIds {
     param([string]$GpuName)
     if ([string]::IsNullOrWhiteSpace($GpuName)) { return $null }
@@ -1596,7 +1596,7 @@ function Get-LatestNvidiaDriver {
     }
 }
 
-# MENU [6] — diagnostic + offre de mise a jour Ollama EN FIN de rapport (prompt visible)
+# MENU [6] -- diagnostic + offre de mise a jour Ollama EN FIN de rapport (prompt visible)
 function Invoke-HealthCheck {
     $health = [ordered]@{
         timestamp = (Get-Date).ToString("o")
@@ -1700,9 +1700,9 @@ function Invoke-HealthCheck {
                     $health.gpu.fa_recommended = $prof.FaRecommended
                     $health.gpu.below_rtx2000 = $prof.BelowRtx2000
                     if ($prof.BelowRtx2000 -and -not $script:QuietMode) {
-                        Write-Host "  [!!] GPU < RTX 2000 — Flash Attention peu efficace" -ForegroundColor Yellow
+                        Write-Host "  [!!] GPU < RTX 2000 -- Flash Attention peu efficace" -ForegroundColor Yellow
                     } elseif ($prof.FaRecommended -and -not $script:QuietMode) {
-                        Write-Host ("  [OK] Arch {0} ({1}) — FA/Q8 recommande" -f $prof.Arch, $prof.Family) -ForegroundColor Green
+                        Write-Host ("  [OK] Arch {0} ({1}) -- FA/Q8 recommande" -f $prof.Arch, $prof.Family) -ForegroundColor Green
                     }
                 }
             } catch {}
@@ -1724,8 +1724,8 @@ function Invoke-HealthCheck {
                         }
                         if (-not $script:QuietMode) {
                             Write-Host ""
-                            Write-Host (Get-Loc "  [Y] Yes — open download link in browser (no PowerShell download)" "  [Y] Oui — ouvrir le lien web dans le navigateur (aucun DL PowerShell)") -ForegroundColor Green
-                            Write-Host (Get-Loc "  [N] No  — skip and continue health check" "  [N] Non — ignorer et continuer le diagnostic") -ForegroundColor DarkGray
+                            Write-Host (Get-Loc "  [Y] Yes -- open download link in browser (no PowerShell download)" "  [Y] Oui -- ouvrir le lien web dans le navigateur (aucun DL PowerShell)") -ForegroundColor Green
+                            Write-Host (Get-Loc "  [N] No  -- skip and continue health check" "  [N] Non -- ignorer et continuer le diagnostic") -ForegroundColor DarkGray
                             try {
                                 $nvChoiceNow = [string](Read-Host (Get-Loc "  Open NVIDIA driver download now? (Y/N)" "  Ouvrir le telechargement NVIDIA maintenant? (Y/N)")).Trim()
                             } catch { $nvChoiceNow = "N" }
@@ -1735,14 +1735,14 @@ function Invoke-HealthCheck {
                                     Write-Host (Get-Loc "  [*] Opening browser..." "  [*] Ouverture du navigateur...") -ForegroundColor Cyan
                                     try {
                                         Start-Process $openUrlNow
-                                        Write-Host (Get-Loc "  [OK] Link opened — download from your browser." "  [OK] Lien ouvert — telecharge depuis le navigateur.") -ForegroundColor Green
+                                        Write-Host (Get-Loc "  [OK] Link opened -- download from your browser." "  [OK] Lien ouvert -- telecharge depuis le navigateur.") -ForegroundColor Green
                                     } catch {
                                         Write-Host ((Get-Loc "  [!!] Browser: {0}" "  [!!] Navigateur: {0}") -f $_.Exception.Message) -ForegroundColor Red
                                         Write-Host "      $openUrlNow" -ForegroundColor Yellow
                                     }
                                 }
                             } else {
-                                Write-Host (Get-Loc "  [--] Driver skipped — continuing health check." "  [--] Driver ignore — diagnostic continue.") -ForegroundColor DarkGray
+                                Write-Host (Get-Loc "  [--] Driver skipped -- continuing health check." "  [--] Driver ignore -- diagnostic continue.") -ForegroundColor DarkGray
                             }
                             Write-Host ""
                         }
@@ -1821,12 +1821,12 @@ function Invoke-HealthCheck {
     if ($pendingNvidia -and -not $script:QuietMode) {
         Write-Host ""
         Write-Host "  ======================================================" -ForegroundColor Yellow
-        Write-Host (Get-Loc "   NVIDIA DRIVER — UPDATE AVAILABLE" "   DRIVER NVIDIA — MISE A JOUR DISPONIBLE") -ForegroundColor Yellow
+        Write-Host (Get-Loc "   NVIDIA DRIVER -- UPDATE AVAILABLE" "   DRIVER NVIDIA -- MISE A JOUR DISPONIBLE") -ForegroundColor Yellow
         Write-Host ((Get-Loc "   Installed: {0}" "   Installe : {0}") -f $pendingNvidia.Installed) -ForegroundColor White
         Write-Host ((Get-Loc "   Latest   : {0}  ({1})" "   Derniere : {0}  ({1})") -f $pendingNvidia.Latest, $pendingNvidia.Size) -ForegroundColor White
         Write-Host "  ======================================================" -ForegroundColor Yellow
-        Write-Host (Get-Loc "  [Y] Yes — open download link in browser" "  [Y] Oui — ouvrir le lien web (telechargement navigateur)") -ForegroundColor Green
-        Write-Host (Get-Loc "  [N] No  — skip and continue" "  [N] Non — ignorer et continuer") -ForegroundColor DarkGray
+        Write-Host (Get-Loc "  [Y] Yes -- open download link in browser" "  [Y] Oui -- ouvrir le lien web (telechargement navigateur)") -ForegroundColor Green
+        Write-Host (Get-Loc "  [N] No  -- skip and continue" "  [N] Non -- ignorer et continuer") -ForegroundColor DarkGray
         Write-Host ""
         try {
             $nvChoice = [string](Read-Host (Get-Loc "  Your choice (Y/N)" "  Votre choix (Y/N)")).Trim()
@@ -1840,16 +1840,16 @@ function Invoke-HealthCheck {
                 Write-Host "      $openUrl" -ForegroundColor DarkGray
                 try {
                     Start-Process $openUrl
-                    Write-Host (Get-Loc "  [OK] Link opened — download and install from your browser." "  [OK] Lien ouvert — telecharge et installe depuis le navigateur.") -ForegroundColor Green
+                    Write-Host (Get-Loc "  [OK] Link opened -- download and install from your browser." "  [OK] Lien ouvert -- telecharge et installe depuis le navigateur.") -ForegroundColor Green
                 } catch {
                     Write-Host ((Get-Loc "  [!!] Unable to open browser: {0}" "  [!!] Impossible d'ouvrir le navigateur: {0}") -f $_.Exception.Message) -ForegroundColor Red
                     Write-Host ((Get-Loc "      Copy this link manually: {0}" "      Copie ce lien manuellement: {0}") -f $openUrl) -ForegroundColor Yellow
                 }
             } else {
-                Write-Host (Get-Loc "  [!!] No download URL — open: https://www.nvidia.com/Download/index.aspx" "  [!!] Pas d'URL de telechargement — ouvre: https://www.nvidia.com/Download/index.aspx") -ForegroundColor Yellow
+                Write-Host (Get-Loc "  [!!] No download URL -- open: https://www.nvidia.com/Download/index.aspx" "  [!!] Pas d'URL de telechargement -- ouvre: https://www.nvidia.com/Download/index.aspx") -ForegroundColor Yellow
             }
         } else {
-            Write-Host (Get-Loc "  [--] Driver update skipped — continuing." "  [--] Mise a jour driver ignoree — on continue.") -ForegroundColor DarkGray
+            Write-Host (Get-Loc "  [--] Driver update skipped -- continuing." "  [--] Mise a jour driver ignoree -- on continue.") -ForegroundColor DarkGray
         }
     }
 
@@ -1861,8 +1861,8 @@ function Invoke-HealthCheck {
         Write-Host ((Get-Loc "   Installed: {0}" "   Installe : {0}") -f $localVerObj) -ForegroundColor White
         Write-Host ((Get-Loc "   Latest   : {0}" "   Derniere : {0}") -f $pendingUpdate.Tag) -ForegroundColor White
         Write-Host "  ======================================================" -ForegroundColor Yellow
-        Write-Host (Get-Loc "  [Y] Yes — download OllamaSetup.exe and install" "  [Y] Oui — telecharger OllamaSetup.exe et installer") -ForegroundColor Green
-        Write-Host (Get-Loc "  [N] No  — skip for now" "  [N] Non — ignorer pour le moment") -ForegroundColor DarkGray
+        Write-Host (Get-Loc "  [Y] Yes -- download OllamaSetup.exe and install" "  [Y] Oui -- telecharger OllamaSetup.exe et installer") -ForegroundColor Green
+        Write-Host (Get-Loc "  [N] No  -- skip for now" "  [N] Non -- ignorer pour le moment") -ForegroundColor DarkGray
         Write-Host ""
         try {
             $upd = [string](Read-Host (Get-Loc "  Your choice (Y/N)" "  Votre choix (Y/N)")).Trim()
@@ -1897,7 +1897,7 @@ function Get-GpuVramGB {
 function Get-GpuSmartPreset {
     $vram = Get-GpuVramGB
     if (-not $vram) {
-        return @{ Mode = "context"; CtxHint = 8192; Tier = "unknown"; VramGB = $null; Why = "GPU VRAM unknown — defaulting to Turbo Context (FA+Q8) as safest speed/VRAM trade-off." }
+        return @{ Mode = "context"; CtxHint = 8192; Tier = "unknown"; VramGB = $null; Why = "GPU VRAM unknown -- defaulting to Turbo Context (FA+Q8) as safest speed/VRAM trade-off." }
     }
     if ($vram -lt 10) {
         return @{ Mode = "context"; CtxHint = 4096; Tier = "8GB"; VramGB = $vram; Why = "~${vram} GB VRAM: prefer FA+Q8 and moderate context (~4k) to avoid OOM." }
@@ -1911,7 +1911,7 @@ function Get-GpuSmartPreset {
     return @{ Mode = "speed"; CtxHint = 32768; Tier = "24GB+"; VramGB = $vram; Why = "~${vram} GB VRAM: you can run FA-only (FP16 KV) for max quality/speed; use FA+Q8 if you need huge context." }
 }
 
-# MENU [7] — propose et applique le preset selon la VRAM
+# MENU [7] -- propose et applique le preset selon la VRAM
 function Invoke-SmartGpuPreset {
     $preset = Get-GpuSmartPreset
     if ($script:QuietMode) {
@@ -1929,7 +1929,7 @@ function Invoke-SmartGpuPreset {
     Write-Host ("  {0,-8} | {1,-14} | {2,-10} | {3}" -f "16GB", "Context FA+Q8", "~16384", "long docs / coding") -ForegroundColor DarkGray
     Write-Host ("  {0,-8} | {1,-14} | {2,-10} | {3}" -f "24GB+", "Speed FA", "~32768", "max debit FP16") -ForegroundColor DarkGray
     Write-Host ""
-    Write-Host ("  Ta carte     : ~{0} GB  →  tier {1}" -f $(if ($preset.VramGB) { $preset.VramGB } else { "?" }), $preset.Tier) -ForegroundColor White
+    Write-Host ("  Ta carte     : ~{0} GB  ->  tier {1}" -f $(if ($preset.VramGB) { $preset.VramGB } else { "?" }), $preset.Tier) -ForegroundColor White
     Write-Host ("  Recommande  : Turbo {0} | num_ctx ~{1}" -f $preset.Mode, $preset.CtxHint) -ForegroundColor Green
     Write-Host ("  Pourquoi    : {0}" -f $preset.Why) -ForegroundColor DarkGray
     Write-Host ""
@@ -1940,12 +1940,12 @@ function Invoke-SmartGpuPreset {
     Write-Host ("  Tip: dans Cursor/chat, garde num_ctx autour de {0} si OOM." -f $preset.CtxHint) -ForegroundColor DarkGray
 }
 
-# MENU [8] — Coding/Cursor (FA+Q8 long prompt) vs Fast Chat (FA seul)
+# MENU [8] -- Coding/Cursor (FA+Q8 long prompt) vs Fast Chat (FA seul)
 function Invoke-WorkflowPreset {
     Write-Host "`n$($t.workflow_title)" -ForegroundColor Cyan
-    Write-Host "  [1] Coding / Cursor / VS Code  → Turbo Context (FA + Q8)" -ForegroundColor White
+    Write-Host "  [1] Coding / Cursor / VS Code  -> Turbo Context (FA + Q8)" -ForegroundColor White
     Write-Host "      Long files & big prompts; saves ~50% context VRAM." -ForegroundColor DarkGray
-    Write-Host "  [2] Fast Chat                  → Turbo Pure Speed (FA only)" -ForegroundColor White
+    Write-Host "  [2] Fast Chat                  -> Turbo Pure Speed (FA only)" -ForegroundColor White
     Write-Host "      Snappy short replies; FP16 KV for max quality/speed." -ForegroundColor DarkGray
     Write-Host "  [0] Cancel" -ForegroundColor DarkGray
     $pick = Read-Host "Choice"
@@ -2041,7 +2041,7 @@ function Export-BenchmarkArtifacts {
     $ttftSpeed = Format-TtftDisplay $ResSpeed.TtftSec
     $ttftCtx   = Format-TtftDisplay $ResContext.TtftSec
 
-    # Carte Reddit / Discord — pret a coller (markdown leger)
+    # Carte Reddit / Discord -- pret a coller (markdown leger)
     $card = @"
 **Ollama-Turbo-RTX** bench (3-pass avg)
 
@@ -2053,7 +2053,7 @@ function Export-BenchmarkArtifacts {
 
 | Config | Gen t/s | Prompt t/s | TTFT | vs Stock |
 |---|---:|---:|---:|---:|
-| Stock | $($ResStock.Eval) | $($ResStock.Prompt) | $ttftStock | — |
+| Stock | $($ResStock.Eval) | $($ResStock.Prompt) | $ttftStock | -- |
 | Turbo Speed (FA) | $($ResSpeed.Eval) | $($ResSpeed.Prompt) | $ttftSpeed | $GainSpeedStr |
 | Turbo Context (FA+Q8) | $($ResContext.Eval) | $($ResContext.Prompt) | $ttftCtx | $GainCtxStr (~-50% KV VRAM) |
 
@@ -2077,13 +2077,13 @@ https://github.com/Masterm3u/Ollama-Turbo-RTX
     Write-Host "`n$($t.reddit_card)" -ForegroundColor Yellow
     Write-Host $cardPlain -ForegroundColor White
     Write-Host "`n  (Markdown Reddit aussi dans le fichier *-reddit.txt)" -ForegroundColor DarkGray
-    # Set-Clipboard natif uniquement (pas Add-Type / WinForms → moins de bruit Sigma)
+    # Set-Clipboard natif uniquement (pas Add-Type / WinForms -> moins de bruit Sigma)
     $clipOk = $false
     try { Set-Clipboard -Value $cardPlain -ErrorAction Stop; $clipOk = $true } catch {}
     if ($clipOk) {
-        Write-Host "  [OK] Carte copiee dans le presse-papiers — Ctrl+V sur Reddit." -ForegroundColor Green
+        Write-Host "  [OK] Carte copiee dans le presse-papiers -- Ctrl+V sur Reddit." -ForegroundColor Green
     } else {
-        Write-Host "  [--] Presse-papiers indisponible — utilisez le fichier *-reddit.txt" -ForegroundColor DarkGray
+        Write-Host "  [--] Presse-papiers indisponible -- utilisez le fichier *-reddit.txt" -ForegroundColor DarkGray
     }
 }
 
@@ -2137,12 +2137,12 @@ function Show-Status {
         Write-Host $gpuInfo -ForegroundColor Green
         $prof = $vendor.Profile
         if ($prof -and $prof.Found -and $prof.BelowRtx2000) {
-            Write-Host "  [!!] Sous RTX 2000 — Flash Attention peu efficace (Tensor Cores Turing+)" -ForegroundColor Yellow
+            Write-Host "  [!!] Sous RTX 2000 -- Flash Attention peu efficace (Tensor Cores Turing+)" -ForegroundColor Yellow
         } elseif ($prof -and $prof.Found -and $script:ThemeMode -ne "Minimal") {
             Write-Host ("  Arch: {0} ({1})" -f $prof.Arch, $prof.Family) -ForegroundColor DarkGray
         }
     } elseif (-not $vendor.Supported) {
-        Write-Host ("{0} [{1}] — NON SUPPORTE par Turbo-RTX" -f $vendor.Name, $vendor.Vendor) -ForegroundColor Yellow
+        Write-Host ("{0} [{1}] -- NON SUPPORTE par Turbo-RTX" -f $vendor.Name, $vendor.Vendor) -ForegroundColor Yellow
     } else {
         Write-Host $t.gpu_unknown -ForegroundColor Yellow
     }
@@ -2250,7 +2250,7 @@ function Invoke-SupportLinks {
     Write-Host (Get-Loc "  [OK] Thank you for your support!" "  [OK] Merci pour le soutien !") -ForegroundColor Green
 }
 
-# MENU [1]/[2] — applique les flags Turbo sur la machine puis redemarre Ollama
+# MENU [1]/[2] -- applique les flags Turbo sur la machine puis redemarre Ollama
 #   context = FA + Q8 KV | speed = FA seul (KV FP16 stock)
 function Install-Optimizations {
     param(
@@ -2299,11 +2299,11 @@ function Install-Optimizations {
     Restart-Ollama -WaitReady
     if (-not $script:QuietMode) { Show-Status }
     $toastTitle = if ($Mode -eq "context") { "Turbo Context actif" } else { "Turbo Pure Speed actif" }
-    $toastBody = if ($Mode -eq "context") { "FA + KV q8_0 — ~50% VRAM contexte" } else { "Flash Attention seul — KV FP16" }
+    $toastBody = if ($Mode -eq "context") { "FA + KV q8_0 -- ~50% VRAM contexte" } else { "Flash Attention seul -- KV FP16" }
     Show-TurboNotification -Title $toastTitle -Body $toastBody -Force:$Notify
 }
 
-# MENU [3] — efface tous les flags Turbo (retour Ollama stock) puis redemarre
+# MENU [3] -- efface tous les flags Turbo (retour Ollama stock) puis redemarre
 function Restore-Defaults {
     Check-Admin
     Save-TurboHistorySnapshot -Reason "before-rollback-stock"
@@ -2317,7 +2317,7 @@ function Restore-Defaults {
     Show-TurboNotification -Title "Ollama Stock" -Body "Flags Turbo retires." -Force:$Notify
 }
 
-# MENU [4]/[M] — ouvre une fenetre Admin separee qui execute -Action bench / bench-multi
+# MENU [4]/[M] -- ouvre une fenetre Admin separee qui execute -Action bench / bench-multi
 function Start-BenchmarkWindow {
     param([switch]$MultiModel)
     $scriptPath = Get-ScriptPath
@@ -2329,7 +2329,7 @@ function Start-BenchmarkWindow {
     # Avertissement AVANT UAC (RTX 5080 / multi = souvent > 15 min)
     Write-Host ""
     Write-Host "  ================================================================" -ForegroundColor Yellow
-    Write-Host (Get-Loc "   BENCHMARK — DURATION WARNING" "   BENCHMARK — AVERTISSEMENT DUREE") -ForegroundColor Yellow
+    Write-Host (Get-Loc "   BENCHMARK -- DURATION WARNING" "   BENCHMARK -- AVERTISSEMENT DUREE") -ForegroundColor Yellow
     Write-Host "  ================================================================" -ForegroundColor Yellow
     if ($MultiModel) {
         Write-Host (Get-Loc "   Mode: MULTI-MODEL (7B / 14B / 32B)" "   Mode : MULTI-MODELES (7B / 14B / 32B)") -ForegroundColor White
@@ -2371,7 +2371,7 @@ function Start-BenchmarkWindow {
         }
     } catch {
         Write-Warning $t.bench_window_fail
-        Write-Host (Get-Loc "  [*] UAC denied or elevation failed — benchmark must run as Administrator." "  [*] UAC refuse ou elevation impossible — le bench doit tourner en admin.") -ForegroundColor Red
+        Write-Host (Get-Loc "  [*] UAC denied or elevation failed -- benchmark must run as Administrator." "  [*] UAC refuse ou elevation impossible -- le bench doit tourner en admin.") -ForegroundColor Red
     }
 }
 
@@ -2391,7 +2391,7 @@ function Get-OllamaApiErrorDetail {
     return $ErrorRecord.Exception.Message
 }
 
-# POST local /api/generate — mesure prompt_eval + eval (t/s). keep_alive=0 evite le cache modele.
+# POST local /api/generate -- mesure prompt_eval + eval (t/s). keep_alive=0 evite le cache modele.
 # Aucun appel Internet : uniquement 127.0.0.1:11434
 function Invoke-OllamaGenerateStats {
     param(
@@ -2626,9 +2626,9 @@ function Select-BenchmarkContext {
 
     Write-Host ""
     Write-Host (Get-Loc "  Context size (num_ctx):" "  Palier num_ctx (contexte) :") -ForegroundColor Yellow
-    Write-Host (Get-Loc "  [1]  4096 tokens — standard (fast)" "  [1]  4096 tokens — standard (rapide)") -ForegroundColor White
-    Write-Host (Get-Loc "  [2] 16384 tokens — long context (where Q8 shines, ~-50% VRAM)" "  [2] 16384 tokens — long contexte (ou le cache Q8 brille, ~-50% VRAM)") -ForegroundColor White
-    Write-Host (Get-Loc "  [3] Both context sizes (2x bench — longer)" "  [3] Les deux paliers (bench x2 — plus long)") -ForegroundColor DarkGray
+    Write-Host (Get-Loc "  [1]  4096 tokens -- standard (fast)" "  [1]  4096 tokens -- standard (rapide)") -ForegroundColor White
+    Write-Host (Get-Loc "  [2] 16384 tokens -- long context (where Q8 shines, ~-50% VRAM)" "  [2] 16384 tokens -- long contexte (ou le cache Q8 brille, ~-50% VRAM)") -ForegroundColor White
+    Write-Host (Get-Loc "  [3] Both context sizes (2x bench -- longer)" "  [3] Les deux paliers (bench x2 -- plus long)") -ForegroundColor DarkGray
     Write-Host ""
     $pick = Read-HostWithTimeout -Prompt ((Get-Loc "  Choice [1/2/3] default={0}" "  Choix [1/2/3] defaut={0}") -f $defaultPick) -TimeoutSec 15 -DefaultValue $defaultPick
 
@@ -2645,7 +2645,7 @@ function Select-BenchmarkContext {
 }
 
 # Construit un prompt massif (~22k chars) avec GUIDs aleatoires a CHAQUE appel
-# → aucun prefixe commun = pas de Prompt Cache Hit qui fausserait les t/s
+# -> aucun prefixe commun = pas de Prompt Cache Hit qui fausserait les t/s
 function New-HeavyStressPrompt {
     # ~22k+ caracteres uniques (~5k tokens) pour forcer un vrai calcul attention O(N^2).
     # Regenere a CHAQUE appel : aucun prefixe reutilisable pour le Prompt Caching Ollama.
@@ -2681,7 +2681,7 @@ function New-HeavyStressPrompt {
 # Alias de compatibilite
 function New-BenchmarkStressPrompt { return (New-HeavyStressPrompt) }
 
-# Agrandit le buffer console (sans Add-Type / csc.exe — reduit le bruit Sigma VirusTotal)
+# Agrandit le buffer console (sans Add-Type / csc.exe -- reduit le bruit Sigma VirusTotal)
 function Resize-TerminalFullHeight {
     if ($script:TerminalResized) { return }
     $script:TerminalResized = $true
@@ -2783,9 +2783,9 @@ function Stop-BenchmarkElapsedTimer {
     $stamp = Format-BenchElapsed -Elapsed $elapsed
     Write-Host ""
     Write-Host "  ********************************************************" -ForegroundColor Green
-    Write-Host ((Get-Loc "  *  BENCH COMPLETE — total time: {0}" "  *  BENCH TERMINE — duree totale : {0}") -f $stamp) -ForegroundColor Green
+    Write-Host ((Get-Loc "  *  BENCH COMPLETE -- total time: {0}" "  *  BENCH TERMINE -- duree totale : {0}") -f $stamp) -ForegroundColor Green
     if ($script:BenchStartedAt) {
-        Write-Host ((Get-Loc "  *  Start {0}  ->  End {1}" "  *  Debut {0}  →  Fin {1}") -f $script:BenchStartedAt.ToString("HH:mm:ss"), (Get-Date).ToString("HH:mm:ss")) -ForegroundColor DarkGray
+        Write-Host ((Get-Loc "  *  Start {0}  ->  End {1}" "  *  Debut {0}  ->  Fin {1}") -f $script:BenchStartedAt.ToString("HH:mm:ss"), (Get-Date).ToString("HH:mm:ss")) -ForegroundColor DarkGray
     }
     Write-Host "  ********************************************************" -ForegroundColor Green
     Write-Host ""
@@ -2807,7 +2807,7 @@ function Confirm-BenchmarkStart {
 
     Write-Host ""
     Write-Host "  ================================================================" -ForegroundColor Yellow
-    Write-Host (Get-Loc "   WARNING — LONG BENCHMARK (especially RTX 5080 / multi-model)" "   ATTENTION — BENCHMARK LONG (surtout RTX 5080 / multi-modeles)") -ForegroundColor Yellow
+    Write-Host (Get-Loc "   WARNING -- LONG BENCHMARK (especially RTX 5080 / multi-model)" "   ATTENTION -- BENCHMARK LONG (surtout RTX 5080 / multi-modeles)") -ForegroundColor Yellow
     Write-Host "  ================================================================" -ForegroundColor Yellow
     $ctxLabels = ($ModelQueue | ForEach-Object { $_.Ctx } | Select-Object -Unique) -join " / "
     Write-Host ((Get-Loc "   Models        : {0}" "   Modeles     : {0}") -f $names) -ForegroundColor White
@@ -2825,8 +2825,8 @@ function Confirm-BenchmarkStart {
         return @{ Ok = $true; EtaLabel = $etaLabel }
     }
 
-    Write-Host (Get-Loc "  [Y] Yes — start benchmark now" "  [Y] Oui — lancer le benchmark maintenant") -ForegroundColor Green
-    Write-Host (Get-Loc "  [N] No  — cancel" "  [N] Non — annuler") -ForegroundColor DarkGray
+    Write-Host (Get-Loc "  [Y] Yes -- start benchmark now" "  [Y] Oui -- lancer le benchmark maintenant") -ForegroundColor Green
+    Write-Host (Get-Loc "  [N] No  -- cancel" "  [N] Non -- annuler") -ForegroundColor DarkGray
     try {
         $c = [string](Read-Host (Get-Loc "  Start benchmark? (Y/N) [N]" "  Lancer le test? (Y/N) [N]")).Trim()
     } catch {
@@ -2844,7 +2844,7 @@ function Confirm-BenchmarkStart {
     return @{ Ok = $false; EtaLabel = $etaLabel }
 }
 
-# MENU [4] / -Action bench — compare Stock vs FA vs FA+Q8 (moyenne de 3 passes chacune)
+# MENU [4] / -Action bench -- compare Stock vs FA vs FA+Q8 (moyenne de 3 passes chacune)
 # Modifie temporairement les flags Machine pendant le test, puis RESTAURE l'etat initial.
 function Run-Benchmark {
     param(
@@ -2948,7 +2948,7 @@ function Run-Benchmark {
 
     try {
 
-    # Pour UN mode donne : 1 warm-up + N generations chronometrees → moyenne Gen/Prompt t/s + TTFT
+    # Pour UN mode donne : 1 warm-up + N generations chronometrees -> moyenne Gen/Prompt t/s + TTFT
     function Execute-3Passes {
         param(
             [string]$PhaseName,
@@ -3187,7 +3187,7 @@ $($reportBlocks -join "`n")
         } catch {}
         $totalElapsed = Stop-BenchmarkElapsedTimer
         $elapsedStr = Format-BenchElapsed -Elapsed $totalElapsed
-        Show-TurboNotification -Title "Bench termine" -Body ("{0} modele(s) en {1} — meilleur: {2}" -f $modelQueue.Count, $elapsedStr, $bestMode) -Force:$NotifyAfter
+        Show-TurboNotification -Title "Bench termine" -Body ("{0} modele(s) en {1} -- meilleur: {2}" -f $modelQueue.Count, $elapsedStr, $bestMode) -Force:$NotifyAfter
     }
 }
 
@@ -3262,7 +3262,7 @@ function Select-Language {
 }
 
 # ---------------------------------------------------------------------------
-# Notifications Windows (toast) — optionnel ; -Notify ou preference locale
+# Notifications Windows (toast) -- optionnel ; -Notify ou preference locale
 # ---------------------------------------------------------------------------
 function Get-TurboDataDir {
     $d = Join-Path $env:LOCALAPPDATA "Ollama-Turbo-RTX"
@@ -3311,13 +3311,13 @@ function Show-TurboNotification {
         $toast = [Windows.UI.Notifications.ToastNotification]::new($doc)
         [Windows.UI.Notifications.ToastNotificationManager]::CreateToastNotifier("Ollama-Turbo-RTX").Show($toast)
     } catch {
-        # Fallback console (pas Add-Type WinForms — evite artefacts Sigma csc.exe)
-        Write-Host ("  [NOTIFY] {0} — {1}" -f $Title, $Body) -ForegroundColor Cyan
+        # Fallback console (pas Add-Type WinForms -- evite artefacts Sigma csc.exe)
+        Write-Host ("  [NOTIFY] {0} -- {1}" -f $Title, $Body) -ForegroundColor Cyan
     }
 }
 
 # ---------------------------------------------------------------------------
-# Watchdog apres reboot — persiste le mode desire + tache planifiee au logon
+# Watchdog apres reboot -- persiste le mode desire + tache planifiee au logon
 # ---------------------------------------------------------------------------
 function Get-TurboWatchdogStatePath { Join-Path (Get-TurboDataDir) "watchdog-state.json" }
 
@@ -3363,7 +3363,7 @@ function Install-TurboWatchdogTask {
     $principal = New-ScheduledTaskPrincipal -UserId $env:USERNAME -RunLevel Highest -LogonType Interactive
     $settings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -StartWhenAvailable
     Register-ScheduledTask -TaskName $taskName -Action $action -Trigger $trigger -Principal $principal -Settings $settings -Force | Out-Null
-    Write-Host ((Get-Loc "[OK] Watchdog installed (task: {0}) — checks Machine flags at every logon." "[OK] Watchdog installé (tâche: {0}) — vérifie les flags Machine à chaque connexion.") -f $taskName) -ForegroundColor Green
+    Write-Host ((Get-Loc "[OK] Watchdog installed (task: {0}) -- checks Machine flags at every logon." "[OK] Watchdog installé (tâche: {0}) -- vérifie les flags Machine à chaque connexion.") -f $taskName) -ForegroundColor Green
     Write-Host "     Script: $scriptPath" -ForegroundColor DarkGray
     Write-Host ((Get-Loc "     Target mode: {0}" "     Mode cible: {0}") -f $mode) -ForegroundColor DarkGray
     Show-TurboNotification -Title "Watchdog Turbo" -Body (Get-Loc "Startup flag check enabled." "Verification des flags activee au demarrage.") -Force
@@ -3382,7 +3382,7 @@ function Invoke-TurboWatchdogCheck {
     )
     $state = Get-TurboWatchdogState
     if (-not $state) {
-        if (-not $Silent) { Write-Host (Get-Loc "[--] No watchdog state — install [W] after applying a Turbo mode." "[--] Aucun etat watchdog — lancez [W] installer apres un mode Turbo.") -ForegroundColor DarkGray }
+        if (-not $Silent) { Write-Host (Get-Loc "[--] No watchdog state -- install [W] after applying a Turbo mode." "[--] Aucun etat watchdog -- lancez [W] installer apres un mode Turbo.") -ForegroundColor DarkGray }
         return
     }
     $fa = [System.Environment]::GetEnvironmentVariable('OLLAMA_FLASH_ATTENTION', 'Machine')
@@ -3406,7 +3406,7 @@ function Invoke-TurboWatchdogCheck {
     }
     if (-not (Test-IsAdmin)) {
         Write-Host (Get-Loc "[!] Administrator privileges required to reapply." "[!] Admin requis pour reappliquer.") -ForegroundColor Red
-        Show-TurboNotification -Title "Watchdog Turbo" -Body (Get-Loc "Turbo flags missing — re-run as Administrator." "Flags Turbo manquants — relancer en Admin.") -Force
+        Show-TurboNotification -Title "Watchdog Turbo" -Body (Get-Loc "Turbo flags missing -- re-run as Administrator." "Flags Turbo manquants -- relancer en Admin.") -Force
         return
     }
     Write-Host (Get-Loc "[*] Restoring Machine flags..." "[*] Restauration des flags Machine...") -ForegroundColor Cyan
@@ -3439,7 +3439,7 @@ function Invoke-WatchdogMenu {
 }
 
 # ---------------------------------------------------------------------------
-# Estimation VRAM contexte — approx tokens max FP16 vs Q8 pour le GPU
+# Estimation VRAM contexte -- approx tokens max FP16 vs Q8 pour le GPU
 # ---------------------------------------------------------------------------
 function Get-ModelArchGuess {
     param([string]$Name, [long]$SizeBytes = 0)
@@ -3595,7 +3595,7 @@ function Exit-Turbo {
     exit $Code
 }
 
-# Point d'entree CLI (sans menu) si -Action est fourni — utile pour automation / GUI WPF
+# Point d'entree CLI (sans menu) si -Action est fourni -- utile pour automation / GUI WPF
 if ($Action -eq "install" -or $Action -eq "install-context") {
     $script:LastExitHint = 0
     Install-Optimizations -Mode "context"
@@ -3649,7 +3649,7 @@ if ($Action -eq "workflow-chat") {
     Exit-Turbo
 }
 if ($Action -eq "undo") {
-    # Restaure un snapshot d'historique (1 = plus recent) — non-interactif pour la GUI
+    # Restaure un snapshot d'historique (1 = plus recent) -- non-interactif pour la GUI
     Check-Admin
     $path = Get-TurboHistoryPath
     if (-not (Test-Path $path)) {
