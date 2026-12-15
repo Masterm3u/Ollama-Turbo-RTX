@@ -24,9 +24,7 @@ Framework-dependent builds need **[.NET 8+ Desktop Runtime](https://dotnet.micro
 
 ## Behavior
 
-1. Sets `OLLAMA_FLASH_ATTENTION` / `OLLAMA_KV_CACHE_TYPE` under **User** environment (`EnvironmentVariableTarget.User`).
-2. Stops `ollama app` / `ollama` / `llama-server`.
-3. Starts `%LOCALAPPDATA%\Programs\Ollama\ollama app.exe` with those variables in the child process.
-4. Optional **Quick Bench** hits `http://127.0.0.1:11434/api/generate` with `num_ctx` 4096 or 16384.
-
-For Machine-wide flags, health checks, multi-model bench, and watchdog, use the PowerShell tool at the repo root.
+1. Defaults to **English** with live **EN / FR / ES / DE** switching in the top-right language bar.
+2. Delegates actions to the bundled `Ollama-Turbo-RTX.ps1` so the GUI and PowerShell CLI stay at 100% feature parity (Machine-wide `OLLAMA_FLASH_ATTENTION` / `OLLAMA_KV_CACHE_TYPE`, UAC elevation for system changes, health checks, VRAM presets, workflows, Undo, and Watchdog).
+3. Runs single-model (`4,096` / `16,384` ctx) and multi-model (`7B / 14B / 32B`) benchmarks in an elevated interactive console window with live progress and report export.
+4. Reads live GPU status (`nvidia-smi`) and active Machine/User Ollama environment flags in the top status card.

@@ -49,7 +49,7 @@ public static class TurboEngine
     {
         var script = FindScript()
             ?? throw new FileNotFoundException(
-                "Ollama-Turbo-RTX.ps1 introuvable. Reinstallez le MSI ou placez le script a cote de l'exe.");
+                "Ollama-Turbo-RTX.ps1 not found. Reinstall the MSI or place the script next to the executable.");
 
         var logPath = Path.Combine(Path.GetTempPath(), $"ollama-turbo-gui-{Guid.NewGuid():N}.log");
         var ps = FindPowerShell()!;
@@ -80,14 +80,14 @@ public static class TurboEngine
             try
             {
                 using var p = Process.Start(psiVis)
-                    ?? throw new InvalidOperationException("Impossible de demarrer PowerShell.");
+                    ?? throw new InvalidOperationException("Unable to start PowerShell.");
                 await p.WaitForExitAsync(ct).ConfigureAwait(false);
-                var outVis = File.Exists(logPath) ? await File.ReadAllTextAsync(logPath, ct) : "(voir fenetre console)";
+                var outVis = File.Exists(logPath) ? await File.ReadAllTextAsync(logPath, ct) : "(see console window)";
                 return new RunResult(p.ExitCode, outVis, logPath);
             }
             catch (System.ComponentModel.Win32Exception ex) when (ex.NativeErrorCode == 1223)
             {
-                return new RunResult(-1, "UAC refuse — action annulee.", logPath);
+                return new RunResult(-1, "UAC denied — action cancelled.", logPath);
             }
         }
 
@@ -104,16 +104,16 @@ public static class TurboEngine
             try
             {
                 using var p = Process.Start(psi)
-                    ?? throw new InvalidOperationException("Impossible de demarrer PowerShell (UAC).");
+                    ?? throw new InvalidOperationException("Unable to start PowerShell (UAC).");
                 await p.WaitForExitAsync(ct).ConfigureAwait(false);
-                // Attendre flush transcript
+                // Wait for transcript flush
                 await Task.Delay(400, ct).ConfigureAwait(false);
                 var text = await ReadLogAsync(logPath, ct).ConfigureAwait(false);
                 return new RunResult(p.ExitCode, text, logPath);
             }
             catch (System.ComponentModel.Win32Exception ex) when (ex.NativeErrorCode == 1223)
             {
-                return new RunResult(-1, "UAC refuse — action annulee.", logPath);
+                return new RunResult(-1, "UAC denied — action cancelled.", logPath);
             }
         }
 

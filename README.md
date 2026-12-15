@@ -30,7 +30,7 @@
 | **All releases** | [github.com/Masterm3u/Ollama-Turbo-RTX/releases](https://github.com/Masterm3u/Ollama-Turbo-RTX/releases) |
 | **Checksums** | `*.sha256` files on the same release page |
 
-Self-contained x64 MSI (GUI **v1.1** = **full PowerShell menu parity**: Context / Speed / Stock / Bench / Multi / Health / Smart / Workflow / Undo / VRAM / Watchdog / Support). Machine env vars -> **UAC/Admin** like the `.ps1`. If SmartScreen says *éditeur inconnu*, click **Informations complémentaires** -> **Exécuter quand même** (unsigned open-source build).
+Self-contained x64 MSI (GUI **v1.1+** = **full PowerShell menu parity**: Context / Speed / Stock / Bench / Multi / Health / Smart / Workflow / Undo / VRAM / Watchdog / Support, **EN default** with EN/FR/ES/DE toggle). Machine env vars -> **UAC/Admin** like the `.ps1`. If SmartScreen says *Unknown publisher*, click **More info** -> **Run anyway** (unsigned open-source build).
 
 Prefer script / full toolkit? Use the [PowerShell one-liner](#-quick-install-admin-powershell) below.
 
@@ -63,9 +63,9 @@ Zero clone. Zero installer. Menu in color -> optimize -> optional live bench. Wr
 
 **Prefer to inspect first?** Download, open in Notepad / scan on VirusTotal, then run - see [Security & trust](#-security--trust).
 
-### Optional GUI (no Admin / User env)
+### Optional GUI (WPF / .NET 8)
 
-Lightweight WPF app (dark UI): Turbo Context · Pure Speed · Stock · Quick Bench (`4096` / `16384`). Writes **User** environment variables and restarts `ollama app.exe` with FA/KV injected - **no UAC**.
+Lightweight dark-UI WPF app with **full PowerShell menu parity** (Turbo Context · Turbo Speed · Stock · Full & Multi-Model Bench `4,096` / `16,384` · Health · Smart Preset · VRAM Estimate · Workflows · Undo · Watchdog). Defaults to **English** with live **EN / FR / ES / DE** switching. Launches the bundled `Ollama-Turbo-RTX.ps1` using **Machine** environment variables (prompts for UAC/Admin on system actions).
 
 **Download ready-made installer:** [OllamaTurboRTX-Setup.exe](https://github.com/Masterm3u/Ollama-Turbo-RTX/releases/latest/download/OllamaTurboRTX-Setup.exe) - see [Download section](#download-windows-gui---msi).
 
@@ -73,16 +73,16 @@ Lightweight WPF app (dark UI): Turbo Context · Pure Speed · Stock · Quick Ben
 # Build from source (.NET 8 SDK + WiX CLI)
 cd gui
 .\publish.ps1 -SelfContained   # portable exe
-.\build-msi.ps1 -Version 1.0.0 # -> dist\OllamaTurboRTX-Setup.msi
+.\build-msi.ps1 -Version 1.2.5 # -> dist\OllamaTurboRTX-Setup.msi
 ```
 
 Source: [`gui/OllamaTurboRTX/`](gui/OllamaTurboRTX/) · installer: [`gui/installer/`](gui/installer/) · docs: [`gui/README.md`](gui/README.md).
 
 | | PowerShell script | WPF GUI |
 |--|-------------------|--------|
-| Scope | Machine (Admin) | User (no Admin) |
-| Bench | Full Stock/FA/FA+Q8 | Quick local tokens/s |
-| Best for | Full toolkit / automation | Double-click daily toggle |
+| Scope | Machine (Admin / UAC) | Machine (Admin / UAC via bundled `.ps1`) |
+| Bench | Full Stock/FA/FA+Q8 & Multi-model | Full Stock/FA/FA+Q8 & Multi-model |
+| Best for | CLI / CI automation / 1-liner | Point-and-click daily control |
 
 ---
 
@@ -96,7 +96,7 @@ Source: [`gui/OllamaTurboRTX/`](gui/OllamaTurboRTX/) · installer: [`gui/install
 |-------|-----|
 | **Source** | [`Ollama-Turbo-RTX.ps1`](Ollama-Turbo-RTX.ps1) - plain text |
 | **Checksums** | [`checksums.sha256`](checksums.sha256) - verify with `Get-FileHash` |
-| **VirusTotal** | Re-scan after docs link fix - [`4a3b5769…`](https://www.virustotal.com/gui/file/8319afe8a4ada9c628027e48722fa5f4d7769dc474b811a1d64886e2a07d980d/detection) (matches [`checksums.sha256`](checksums.sha256)) |
+| **VirusTotal** | Clean scan (0/61) - [`8319afe8…`](https://www.virustotal.com/gui/file/8319afe8a4ada9c628027e48722fa5f4d7769dc474b811a1d64886e2a07d980d/detection) (matches [`checksums.sha256`](checksums.sha256)) |
 | **Details** | Full policy: [`SECURITY.md`](SECURITY.md) |
 | **Code signing** | Not required - trust = open source + checksums + VirusTotal. Optional later: [`SIGNING.md`](SIGNING.md) |
 
@@ -142,7 +142,7 @@ For **each** mode (Stock -> Turbo Speed -> Turbo Context):
 4. Report **the average** of those 3 generation rates (t/s)  
 5. Every pass uses a **fresh unique heavy prompt** + `keep_alive=0` (no prompt-cache inflation)
 
-Raw report: [`benchmarks/RTX5080_qwen-64k_2026-10-26.txt`](benchmarks/RTX5080_qwen-64k_2026-10-26.txt)
+Raw report (French OS output): [`benchmarks/RTX5080_qwen-64k_2026-10-26.txt`](benchmarks/RTX5080_qwen-64k_2026-10-26.txt)
 
 > Results vary by GPU / model / drivers. Run **[4]** or **[M]** yourself and compare - that’s the point. On RTX 5080, a full bench often takes **8-15+ minutes** (multi-model **15-30+**); the script warns and shows an elapsed chrono.
 

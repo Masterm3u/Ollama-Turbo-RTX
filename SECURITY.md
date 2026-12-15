@@ -43,7 +43,7 @@ Published hashes: [`checksums.sha256`](checksums.sha256)
 
 → **0 / 61 clean:** [VirusTotal detection](https://www.virustotal.com/gui/file/8319afe8a4ada9c628027e48722fa5f4d7769dc474b811a1d64886e2a07d980d/detection)
 
-**GUI installers (`Setup.exe` / `.msi` / portable `.exe`, unsigned):** Windows SmartScreen may show *éditeur inconnu* — expected for new open-source builds. Prefer **Informations complémentaires → Exécuter quand même**, or build from source under `gui/`.
+**GUI installers (`Setup.exe` / `.msi` / portable `.exe`, unsigned):** Windows SmartScreen may show *Unknown publisher* — expected for new open-source builds. Click **More info → Run anyway**, or build from source under `gui/`.
 
 ### VirusTotal: vendors vs Crowdsourced Sigma Rules
 

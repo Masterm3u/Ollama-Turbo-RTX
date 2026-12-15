@@ -9,9 +9,9 @@ namespace OllamaTurboRTX;
 public partial class MainWindow : Window
 {
     private bool _busy;
-    private string _lang = "fr";
+    private string _lang = "en";
     private int _ctx = 4096;
-    private IReadOnlyDictionary<string, string> _t = UiStrings.Get("fr");
+    private IReadOnlyDictionary<string, string> _t = UiStrings.Get("en");
 
     private static readonly HashSet<string> ElevateActions = new(StringComparer.OrdinalIgnoreCase)
     {
@@ -24,7 +24,7 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
-        ApplyLanguage("fr");
+        ApplyLanguage("en");
         HighlightCtx();
         Loaded += async (_, _) =>
         {
@@ -118,7 +118,7 @@ public partial class MainWindow : Window
             var smi = FindNvidiaSmi();
             if (smi is null)
             {
-                TxtGpu.Text = "GPU : nvidia-smi — N/A";
+                TxtGpu.Text = "GPU: nvidia-smi — N/A";
                 return;
             }
             var psi = new ProcessStartInfo(smi)
@@ -133,18 +133,18 @@ public partial class MainWindow : Window
             p?.WaitForExit(3000);
             if (string.IsNullOrWhiteSpace(line))
             {
-                TxtGpu.Text = "GPU : —";
+                TxtGpu.Text = "GPU: —";
                 return;
             }
             var parts = line.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
             var name = parts[0];
             var vram = parts.Length > 1 && double.TryParse(parts[1], out var mb)
                 ? $"  ·  {Math.Round(mb / 1024.0, 1)} GB" : "";
-            TxtGpu.Text = $"GPU : {name}{vram}";
+            TxtGpu.Text = $"GPU: {name}{vram}";
         }
         catch
         {
-            TxtGpu.Text = "GPU : ?";
+            TxtGpu.Text = "GPU: ?";
         }
     }
 

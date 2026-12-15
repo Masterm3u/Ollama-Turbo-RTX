@@ -1,14 +1,14 @@
 namespace OllamaTurboRTX;
 
-/// <summary>Textes UI FR / EN / ES / DE — bascule complete au clic sur les tuiles langue.</summary>
+/// <summary>UI strings EN / FR / ES / DE — switches live when clicking the language tiles.</summary>
 public static class UiStrings
 {
     public static IReadOnlyDictionary<string, string> Get(string lang) => lang.ToLowerInvariant() switch
     {
-        "en" => En,
+        "fr" => Fr,
         "es" => Es,
         "de" => De,
-        _ => Fr
+        _ => En
     };
 
     private static readonly Dictionary<string, string> Fr = new()

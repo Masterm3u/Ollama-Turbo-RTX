@@ -1,10 +1,10 @@
-# Ollama-Turbo-RTX - bootstrap compatible irm | iex (pas de bloc param)
-# Toujours le commit tip (evite le cache CDN de /main/ qui sert parfois un vieux .ps1)
+# Ollama-Turbo-RTX - irm | iex compatible bootstrap (no param block)
+# Always fetches the latest commit SHA (avoids stale CDN caching on /main/)
 $ErrorActionPreference = "Stop"
 $repo = "Masterm3u/Ollama-Turbo-RTX"
 $dst  = Join-Path $env:TEMP "Ollama-Turbo-RTX.ps1"
 
-Write-Host "[*] Ollama-Turbo-RTX - telechargement (latest commit)..." -ForegroundColor Cyan
+Write-Host "[*] Ollama-Turbo-RTX - downloading (latest commit)..." -ForegroundColor Cyan
 
 $sha = $null
 try {
@@ -28,16 +28,16 @@ if ($sha) {
 Remove-Item $dst -Force -ErrorAction SilentlyContinue
 Invoke-WebRequest -Uri $src -OutFile $dst -UseBasicParsing -Headers @{ "Cache-Control" = "no-cache"; "Pragma" = "no-cache" }
 
-# Refuse un script obsolete (sans prompt NVIDIA)
+# Reject outdated/incomplete script (must include NVIDIA prompt logic)
 $probe = Get-Content $dst -Raw -ErrorAction SilentlyContinue
 if (-not $probe -or $probe -notmatch 'pendingNvidia') {
-    Write-Host "[!!] Script obsolete/incomplet - nouvel essai via jsDelivr..." -ForegroundColor Yellow
+    Write-Host "[!!] Outdated/incomplete script - retrying via jsDelivr..." -ForegroundColor Yellow
     $bust = [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
     Invoke-WebRequest -Uri "https://cdn.jsdelivr.net/gh/$repo@main/Ollama-Turbo-RTX.ps1?t=$bust" -OutFile $dst -UseBasicParsing
     $probe = Get-Content $dst -Raw -ErrorAction SilentlyContinue
 }
 if (-not $probe -or $probe -notmatch 'pendingNvidia') {
-    throw "Impossible de telecharger une version a jour de Ollama-Turbo-RTX.ps1"
+    throw "Unable to download an up-to-date version of Ollama-Turbo-RTX.ps1"
 }
 
 $ErrorActionPreference = "Continue"
@@ -47,7 +47,7 @@ $admin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdenti
 )
 
 if (-not $admin) {
-    Write-Host "[*] Ouverture d'une fenetre Administrateur..." -ForegroundColor Yellow
+    Write-Host "[*] Opening Administrator PowerShell window..." -ForegroundColor Yellow
     Start-Process powershell.exe -ArgumentList "-NoProfile -ExecutionPolicy Bypass -File `"$dst`"" -Verb RunAs | Out-Null
 } else {
     Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force
