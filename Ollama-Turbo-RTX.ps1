@@ -1994,9 +1994,28 @@ function Export-BenchmarkArtifacts {
         timestamp   = $Timestamp
         model       = $TestModel
         context     = $BenchCtx
-        method      = "1 warmup + 3 timed passes; reported t/s = average"
+        method      = "1 warmup + N timed passes; reported values = average; keep_alive=0 + unique prompts"
         hardware    = @{ gpu = $Hw.Gpu; cpu = $Hw.Cpu; ram = $Hw.Ram; windows = $Hw.Windows }
         results     = @{
+            stock = @{
+                gen_tps    = $ResStock.Eval
+                prompt_tps = $ResStock.Prompt
+                ttft_sec   = $ResStock.TtftSec
+                ttft_ms    = [int][math]::Round([double]$ResStock.TtftSec * 1000)
+            }
+            turbo_speed = @{
+                gen_tps    = $ResSpeed.Eval
+                prompt_tps = $ResSpeed.Prompt
+                ttft_sec   = $ResSpeed.TtftSec
+                ttft_ms    = [int][math]::Round([double]$ResSpeed.TtftSec * 1000)
+            }
+            turbo_context = @{
+                gen_tps    = $ResContext.Eval
+                prompt_tps = $ResContext.Prompt
+                ttft_sec   = $ResContext.TtftSec
+                ttft_ms    = [int][math]::Round([double]$ResContext.TtftSec * 1000)
+            }
+            # Compat champs plats (Gen t/s)
             stock_tps           = $ResStock.Eval
             turbo_speed_tps     = $ResSpeed.Eval
             turbo_context_tps   = $ResContext.Eval
@@ -2011,12 +2030,16 @@ function Export-BenchmarkArtifacts {
 
     $csvPath = "$base.csv"
     @(
-        "config,tokens_per_sec,gain_vs_stock_pct,kv_vram"
-        "stock,$($ResStock.Eval),0,100%"
-        "turbo_speed_fa,$($ResSpeed.Eval),$GainSpeedE,100%"
-        "turbo_context_fa_q8,$($ResContext.Eval),$GainCtxE,~50%"
+        "config,gen_tps,prompt_tps,ttft_sec,ttft_ms,gain_vs_stock_pct,kv_vram"
+        "stock,$($ResStock.Eval),$($ResStock.Prompt),$($ResStock.TtftSec),$([int][math]::Round([double]$ResStock.TtftSec * 1000)),0,100%"
+        "turbo_speed_fa,$($ResSpeed.Eval),$($ResSpeed.Prompt),$($ResSpeed.TtftSec),$([int][math]::Round([double]$ResSpeed.TtftSec * 1000)),$GainSpeedE,100%"
+        "turbo_context_fa_q8,$($ResContext.Eval),$($ResContext.Prompt),$($ResContext.TtftSec),$([int][math]::Round([double]$ResContext.TtftSec * 1000)),$GainCtxE,~50%"
     ) | Set-Content -Path $csvPath -Encoding UTF8
     Write-Host ($t.export_ok -f $csvPath) -ForegroundColor Green
+
+    $ttftStock = Format-TtftDisplay $ResStock.TtftSec
+    $ttftSpeed = Format-TtftDisplay $ResSpeed.TtftSec
+    $ttftCtx   = Format-TtftDisplay $ResContext.TtftSec
 
     # Carte Reddit / Discord — pret a coller (markdown leger)
     $card = @"
@@ -2028,11 +2051,11 @@ function Export-BenchmarkArtifacts {
 | **CPU / RAM** | $($Hw.Cpu) / $($Hw.Ram) |
 | **Model** | ``$TestModel`` @ ctx $BenchCtx |
 
-| Config | t/s | vs Stock |
-|---|---:|---:|
-| Stock | $($ResStock.Eval) | — |
-| Turbo Speed (FA) | $($ResSpeed.Eval) | $GainSpeedStr |
-| Turbo Context (FA+Q8) | $($ResContext.Eval) | $GainCtxStr (~-50% KV VRAM) |
+| Config | Gen t/s | Prompt t/s | TTFT | vs Stock |
+|---|---:|---:|---:|---:|
+| Stock | $($ResStock.Eval) | $($ResStock.Prompt) | $ttftStock | — |
+| Turbo Speed (FA) | $($ResSpeed.Eval) | $($ResSpeed.Prompt) | $ttftSpeed | $GainSpeedStr |
+| Turbo Context (FA+Q8) | $($ResContext.Eval) | $($ResContext.Prompt) | $ttftCtx | $GainCtxStr (~-50% KV VRAM) |
 
 **Winner:** $BestMode  
 Tool: https://github.com/Masterm3u/Ollama-Turbo-RTX
@@ -2042,9 +2065,9 @@ Ollama-Turbo-RTX bench (3-pass avg)
 GPU: $($Hw.Gpu)
 CPU/RAM: $($Hw.Cpu) / $($Hw.Ram)
 Model: $TestModel | ctx $BenchCtx
-Stock: $($ResStock.Eval) t/s
-Turbo Speed (FA): $($ResSpeed.Eval) t/s ($GainSpeedStr)
-Turbo Context (FA+Q8): $($ResContext.Eval) t/s ($GainCtxStr) | ~-50% KV VRAM
+Stock: $($ResStock.Eval) Gen t/s | $($ResStock.Prompt) Prompt t/s | TTFT $ttftStock
+Turbo Speed (FA): $($ResSpeed.Eval) Gen t/s | $($ResSpeed.Prompt) Prompt t/s | TTFT $ttftSpeed ($GainSpeedStr)
+Turbo Context (FA+Q8): $($ResContext.Eval) Gen t/s | $($ResContext.Prompt) Prompt t/s | TTFT $ttftCtx ($GainCtxStr) | ~-50% KV VRAM
 Winner: $BestMode
 https://github.com/Masterm3u/Ollama-Turbo-RTX
 "@
@@ -2398,6 +2421,8 @@ function Invoke-OllamaGenerateStats {
             Ok = $false
             Prompt = 0.0
             Eval = 0.0
+            TtftSec = 0.0
+            TtftMs = 0
             Error = (Get-OllamaApiErrorDetail -ErrorRecord $_)
             Oom = ((Get-OllamaApiErrorDetail -ErrorRecord $_) -match 'out of memory|CUDA error|unable to allocate|OOM')
         }
@@ -2405,14 +2430,34 @@ function Invoke-OllamaGenerateStats {
 
     $pVal = 0.0
     $eVal = 0.0
-    if ($result.prompt_eval_duration -gt 0 -and $result.prompt_eval_count -gt 0) {
-        $pVal = [math]::Round([double]$result.prompt_eval_count / ([double]$result.prompt_eval_duration / 1e9), 2)
+    $ttftSec = 0.0
+    # prompt_eval_duration = prefill / TTFT (nanosecondes Ollama)
+    if ($result.prompt_eval_duration -gt 0) {
+        $ttftSec = [math]::Round([double]$result.prompt_eval_duration / 1e9, 3)
+        if ($result.prompt_eval_count -gt 0) {
+            $pVal = [math]::Round([double]$result.prompt_eval_count / ([double]$result.prompt_eval_duration / 1e9), 2)
+        }
     }
     if ($result.eval_duration -gt 0 -and $result.eval_count -gt 0) {
         $eVal = [math]::Round([double]$result.eval_count / ([double]$result.eval_duration / 1e9), 2)
     }
 
-    return @{ Ok = $true; Prompt = $pVal; Eval = $eVal; Error = $null; Oom = $false }
+    return @{
+        Ok = $true
+        Prompt = $pVal
+        Eval = $eVal
+        TtftSec = $ttftSec
+        TtftMs = [int][math]::Round($ttftSec * 1000)
+        Error = $null
+        Oom = $false
+    }
+}
+
+function Format-TtftDisplay {
+    param([double]$Seconds)
+    if ($null -eq $Seconds -or $Seconds -le 0) { return "-" }
+    if ($Seconds -lt 1) { return ("{0} ms" -f [math]::Round($Seconds * 1000)) }
+    return ("{0:N2} s" -f $Seconds)
 }
 
 function Format-ModelSize {
@@ -2892,9 +2937,9 @@ function Run-Benchmark {
     $bestMode = "Stock"
     $testModel = $modelQueue[0].Name
     $benchCtx = [int]$modelQueue[0].Ctx
-    $resStock = @{ Eval = 0; Prompt = 0 }
-    $resSpeed = @{ Eval = 0; Prompt = 0 }
-    $resContext = @{ Eval = 0; Prompt = 0 }
+    $resStock = @{ Eval = 0; Prompt = 0; TtftSec = 0 }
+    $resSpeed = @{ Eval = 0; Prompt = 0; TtftSec = 0 }
+    $resContext = @{ Eval = 0; Prompt = 0; TtftSec = 0 }
     $gainSpeedE = 0; $gainCtxE = 0
     $gainSpeedStr = "0 %"; $gainCtxStr = "0 %"
     $hw = $null
@@ -2903,7 +2948,7 @@ function Run-Benchmark {
 
     try {
 
-    # Pour UN mode donne : 1 warm-up + N generations chronometrees → moyenne t/s
+    # Pour UN mode donne : 1 warm-up + N generations chronometrees → moyenne Gen/Prompt t/s + TTFT
     function Execute-3Passes {
         param(
             [string]$PhaseName,
@@ -2935,6 +2980,7 @@ function Run-Benchmark {
 
         $pRates = @()
         $eRates = @()
+        $ttftSecs = @()
 
         for ($i = 1; $i -le $TimedPasses; $i++) {
             Update-BenchChrono -Phase "$PhaseName passe $i/$TimedPasses"
@@ -2961,13 +3007,16 @@ function Run-Benchmark {
 
             if ($stats.Prompt -gt 0) { $pRates += $stats.Prompt }
             if ($stats.Eval -gt 0) { $eRates += $stats.Eval }
-            Write-Host " OK ($([math]::Round($sw.Elapsed.TotalSeconds, 2))s) | Prompt: $($stats.Prompt) t/s | Gen: $($stats.Eval) t/s" -ForegroundColor DarkGray
+            if ($stats.TtftSec -gt 0) { $ttftSecs += $stats.TtftSec }
+            $ttftLive = Format-TtftDisplay $stats.TtftSec
+            Write-Host " OK ($([math]::Round($sw.Elapsed.TotalSeconds, 2))s) | Prompt: $($stats.Prompt) t/s | TTFT: $ttftLive | Gen: $($stats.Eval) t/s" -ForegroundColor DarkGray
         }
 
         Clear-OllamaGpuRunners
         $avgP = if ($pRates.Count -gt 0) { [math]::Round(($pRates | Measure-Object -Average).Average, 2) } else { 0 }
         $avgE = if ($eRates.Count -gt 0) { [math]::Round(($eRates | Measure-Object -Average).Average, 2) } else { 0 }
-        return @{ Prompt = $avgP; Eval = $avgE }
+        $avgTtft = if ($ttftSecs.Count -gt 0) { [math]::Round(($ttftSecs | Measure-Object -Average).Average, 3) } else { 0 }
+        return @{ Prompt = $avgP; Eval = $avgE; TtftSec = $avgTtft }
     }
 
     function Get-GainPct {
@@ -2995,9 +3044,9 @@ function Run-Benchmark {
     $reportBlocks = @()
     $testModel = $modelQueue[0].Name
     $benchCtx = [int]$modelQueue[0].Ctx
-    $resStock = @{ Eval = 0; Prompt = 0 }
-    $resSpeed = @{ Eval = 0; Prompt = 0 }
-    $resContext = @{ Eval = 0; Prompt = 0 }
+    $resStock = @{ Eval = 0; Prompt = 0; TtftSec = 0 }
+    $resSpeed = @{ Eval = 0; Prompt = 0; TtftSec = 0 }
+    $resContext = @{ Eval = 0; Prompt = 0; TtftSec = 0 }
     $gainSpeedE = 0; $gainCtxE = 0
     $gainSpeedStr = "0 %"; $gainCtxStr = "0 %"
     $bestMode = "Stock"
@@ -3041,22 +3090,30 @@ function Run-Benchmark {
         if ($resSpeed.Eval -gt $resStock.Eval) { $bestMode = "Turbo Vitesse (FA)" }
         if ($resContext.Eval -gt [math]::Max($resStock.Eval, $resSpeed.Eval)) { $bestMode = "Turbo Contexte (FA + Q8)" }
 
+        $ttftStock = Format-TtftDisplay $resStock.TtftSec
+        $ttftSpeed = Format-TtftDisplay $resSpeed.TtftSec
+        $ttftCtx   = Format-TtftDisplay $resContext.TtftSec
+
         Write-Host ""
-        Write-Host (" {0,-26} | {1,14} | {2,12}" -f "CONFIG", "GEN t/s", "GAIN") -ForegroundColor Yellow
-        Write-Host (" {0,-26} | {1,14} | {2,12}" -f "[Stock]", $resStock.Eval, "(ref)") -ForegroundColor Gray
-        Write-Host (" {0,-26} | {1,14} | {2,12}" -f "[FA]", $resSpeed.Eval, $gainSpeedStr) -ForegroundColor Green
-        Write-Host (" {0,-26} | {1,14} | {2,12}" -f "[FA+Q8]", $resContext.Eval, $gainCtxStr) -ForegroundColor Green
+        Write-Host (" {0,-26} | {1,10} | {2,12} | {3,10} | {4,10}" -f "CONFIG", "GEN t/s", "PROMPT t/s", "TTFT", "GAIN") -ForegroundColor Yellow
+        Write-Host (" {0,-26} | {1,10} | {2,12} | {3,10} | {4,10}" -f "[Stock]", $resStock.Eval, $resStock.Prompt, $ttftStock, "(ref)") -ForegroundColor Gray
+        Write-Host (" {0,-26} | {1,10} | {2,12} | {3,10} | {4,10}" -f "[FA]", $resSpeed.Eval, $resSpeed.Prompt, $ttftSpeed, $gainSpeedStr) -ForegroundColor Green
+        Write-Host (" {0,-26} | {1,10} | {2,12} | {3,10} | {4,10}" -f "[FA+Q8]", $resContext.Eval, $resContext.Prompt, $ttftCtx, $gainCtxStr) -ForegroundColor Green
         Write-Host ((Get-Loc "  -> Best: {0}" "  -> Meilleur: {0}") -f $bestMode) -ForegroundColor Cyan
 
         $multiRows += [pscustomobject]@{
             model = $testModel; ctx = $benchCtx
             stock = $resStock.Eval; speed = $resSpeed.Eval; context = $resContext.Eval
+            stock_prompt = $resStock.Prompt; speed_prompt = $resSpeed.Prompt; context_prompt = $resContext.Prompt
+            stock_ttft_sec = $resStock.TtftSec; speed_ttft_sec = $resSpeed.TtftSec; context_ttft_sec = $resContext.TtftSec
             gainSpeed = $gainSpeedE; gainCtx = $gainCtxE; best = $bestMode
         }
         $reportBlocks += @"
 
 --- $testModel (ctx $benchCtx) ---
- Stock $($resStock.Eval) t/s | FA $($resSpeed.Eval) t/s ($gainSpeedStr) | FA+Q8 $($resContext.Eval) t/s ($gainCtxStr)
+ Stock  Gen $($resStock.Eval) t/s | Prompt $($resStock.Prompt) t/s | TTFT $ttftStock
+ FA     Gen $($resSpeed.Eval) t/s | Prompt $($resSpeed.Prompt) t/s | TTFT $ttftSpeed ($gainSpeedStr)
+ FA+Q8  Gen $($resContext.Eval) t/s | Prompt $($resContext.Prompt) t/s | TTFT $ttftCtx ($gainCtxStr)
  Best: $bestMode
 "@
     }
