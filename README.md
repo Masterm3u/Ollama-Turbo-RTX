@@ -56,7 +56,7 @@ Out of the box, **Ollama on Windows** keeps **Flash Attention** off and locks th
 ### Quick Install (Admin PowerShell)
 
 ```powershell
-irm https://masterm3u.github.io/turbo | iex
+irm https://raw.githubusercontent.com/Masterm3u/Ollama-Turbo-RTX/main/get.ps1 | iex
 ```
 
 Zero clone. Zero installer. Menu in color -> optimize -> optional live bench. Writes **Machine** env vars (Admin).

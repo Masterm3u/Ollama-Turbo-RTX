@@ -65,7 +65,7 @@ https://github.com/Masterm3u/Ollama-Turbo-RTX/releases/latest
 
 **2. 1-Line Admin PowerShell (zero installer, readable source):**
 ```powershell
-irm https://masterm3u.github.io/turbo | iex
+irm https://raw.githubusercontent.com/Masterm3u/Ollama-Turbo-RTX/main/get.ps1 | iex
 ```
 
 ### Source, Trust & License
@@ -121,7 +121,7 @@ Cutting context VRAM in half makes a huge difference when using Ollama with **Cu
 - **Windows GUI Installer:** https://github.com/Masterm3u/Ollama-Turbo-RTX/releases/latest
 - **Admin PowerShell 1-liner:**
   ```powershell
-  irm https://masterm3u.github.io/turbo | iex
+  irm https://raw.githubusercontent.com/Masterm3u/Ollama-Turbo-RTX/main/get.ps1 | iex
   ```
 
 No telemetry, plain-text PowerShell core (0/61 on VirusTotal + SHA-256 checksums), free for personal & non-commercial use (PolyForm Noncommercial 1.0.0).
@@ -158,7 +158,7 @@ I built **Ollama-Turbo-RTX**—a free, source-available Windows utility (GUI ins
 
 - **Repo:** https://github.com/Masterm3u/Ollama-Turbo-RTX
 - **Windows Installer (`Setup.exe` / MSI / portable):** https://github.com/Masterm3u/Ollama-Turbo-RTX/releases/latest
-- **PowerShell 1-liner (Admin):** `irm https://masterm3u.github.io/turbo | iex`
+- **PowerShell 1-liner (Admin):** `irm https://raw.githubusercontent.com/Masterm3u/Ollama-Turbo-RTX/main/get.ps1 | iex`
 
 Curious to see what RTX 3080/3090, 4070/4080/4090, and 5070 Ti/5080/5090 owners measure with the built-in bench!
 ```
@@ -195,7 +195,7 @@ By default on Windows, Ollama keeps **Flash Attention disabled** and stores the 
 ### Try It
 - **GitHub:** https://github.com/Masterm3u/Ollama-Turbo-RTX
 - **Windows GUI Installer (`Setup.exe` / MSI / portable):** https://github.com/Masterm3u/Ollama-Turbo-RTX/releases/latest
-- **Admin PowerShell 1-liner:** `irm https://masterm3u.github.io/turbo | iex`
+- **Admin PowerShell 1-liner:** `irm https://raw.githubusercontent.com/Masterm3u/Ollama-Turbo-RTX/main/get.ps1 | iex`
 
 If you test local coding models with Cursor on an RTX card, drop your GPU + model + before/after t/s in the comments!
 ```
@@ -248,7 +248,7 @@ Huge difference for long chats & Cursor/VS Code coding.
 Zero telemetry. Plain-text PowerShell + open WPF/.NET 8 GUI + 1-click rollback + smart VRAM presets + reboot watchdog.
 
 Try the Windows installer or 1-liner:
-irm https://masterm3u.github.io/turbo | iex
+irm https://raw.githubusercontent.com/Masterm3u/Ollama-Turbo-RTX/main/get.ps1 | iex
 
 Repo & releases: https://github.com/Masterm3u/Ollama-Turbo-RTX
 
@@ -277,7 +277,7 @@ What it includes:
 ✅ Transparent & telemetry-free: readable PowerShell core (SHA-256 + 0/61 VirusTotal) + open WPF/.NET 8 GUI
 
 Try it via the Windows installer or a 1-line Admin PowerShell command:
-`irm https://masterm3u.github.io/turbo | iex`
+`irm https://raw.githubusercontent.com/Masterm3u/Ollama-Turbo-RTX/main/get.ps1 | iex`
 
 GitHub repository: https://github.com/Masterm3u/Ollama-Turbo-RTX
 
@@ -327,7 +327,7 @@ Adds **[Ollama-Turbo-RTX](https://github.com/Masterm3u/Ollama-Turbo-RTX)** — a
 - [x] Replace remaining French SmartScreen labels in `README.md` and `SECURITY.md` with English (*Unknown publisher* → *More info* → *Run anyway*)
 - [x] Align `README.md` GUI section and `gui/README.md` so Machine-scope / UAC behavior matches v1.1+ reality, and fix the VirusTotal hash label in `README.md`
 - [x] Update `checksums.sha256` for the modified `Ollama-Turbo-RTX.ps1` and `get.ps1`
-- [ ] Sync the updated English `get.ps1` to `https://masterm3u.github.io/turbo` (in the `masterm3u.github.io` repo)
+- [x] Install one-liner now points straight to the raw `get.ps1` in this repo (the separate `masterm3u.github.io` repo was removed)
 - [ ] Rebuild and publish the updated GUI release (`Setup.exe` / `.msi` / portable `.exe`) using `.NET 8 SDK + WiX` so downloads default to English
 - [ ] Re-scan the updated `Ollama-Turbo-RTX.ps1` (`115eb0ee…`) on VirusTotal and update the VT link in `README.md` / `SECURITY.md`
 - [ ] *(Optional)* Record a 20–30s `assets/demo.gif` showing the GUI or 1-liner + live benchmark for maximum Reddit/X click-through

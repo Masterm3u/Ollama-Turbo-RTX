@@ -24,7 +24,7 @@ It does **not** phone home for analytics. The one-liner `irm ... | iex` only fet
 ### 1. Read the source
 
 - Main script: [`Ollama-Turbo-RTX.ps1`](Ollama-Turbo-RTX.ps1)
-- Bootstrap: [`get.ps1`](get.ps1) (used by `irm https://masterm3u.github.io/turbo | iex`)
+- Bootstrap: [`get.ps1`](get.ps1) (used by `irm https://raw.githubusercontent.com/Masterm3u/Ollama-Turbo-RTX/main/get.ps1 | iex`)
   - Resolves the latest **commit SHA** then downloads that exact file (avoids stale CDN `/main/` caches)
 
 ### 2. Check SHA-256

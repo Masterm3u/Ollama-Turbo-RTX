@@ -5,7 +5,7 @@ Drop your viral demo GIF here as **`demo.gif`** (ScreenToGif / Terminalizer / Wi
 Suggested recording (20–40 seconds):
 
 1. Open PowerShell **as Administrator**
-2. Run: `irm https://masterm3u.github.io/turbo | iex`
+2. Run: `irm https://raw.githubusercontent.com/Masterm3u/Ollama-Turbo-RTX/main/get.ps1 | iex`
 3. Show the colored menu (mention **[1]/[4]/[6]/[7]/[M]/[S]**)
 4. Optional short path:
    - **[7]** smart VRAM preset (table + apply), or

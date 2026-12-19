@@ -72,7 +72,7 @@ Methodology (built into the script): for each mode → 1 warm-up (discarded) + *
 
 **Admin PowerShell (one line, readable source):**
 
-    irm https://masterm3u.github.io/turbo | iex
+    irm https://raw.githubusercontent.com/Masterm3u/Ollama-Turbo-RTX/main/get.ps1 | iex
 
 **Or Windows GUI installer (`v1.2.5-gui`, Setup.exe / MSI / portable EXE):**
 https://github.com/Masterm3u/Ollama-Turbo-RTX/releases/latest
@@ -98,7 +98,7 @@ On my RTX 5080 / qwen-64k @ 16k ctx: Stock 107.6 t/s → FA+Q8 139.28 t/s (+29.4
 
 Install (Admin PowerShell):
 
-    irm https://masterm3u.github.io/turbo | iex
+    irm https://raw.githubusercontent.com/Masterm3u/Ollama-Turbo-RTX/main/get.ps1 | iex
 
 (Also includes an optional open-source WPF/.NET 8 GUI + WiX MSI wrapper under `gui/`.)
 
@@ -120,7 +120,7 @@ GUI installer (`Setup.exe` / MSI / portable): https://github.com/Masterm3u/Ollam
 
 Or Admin PowerShell 1-liner:
 
-    irm https://masterm3u.github.io/turbo | iex
+    irm https://raw.githubusercontent.com/Masterm3u/Ollama-Turbo-RTX/main/get.ps1 | iex
 
 Repo: https://github.com/Masterm3u/Ollama-Turbo-RTX
 ```
